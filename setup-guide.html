@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Easyform for Power BI Report Server — Windows Setup &amp; Testing Guide</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 18px 60px;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      color: #1f2937;
+      background: #f8fafc;
+      line-height: 1.6;
+    }
+    .page {
+      max-width: 860px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 32px 36px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      color: #0f172a;
+    }
+    .subtitle {
+      margin: 0 0 22px;
+      color: #475569;
+      font-size: 14px;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+      padding: 12px 14px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .meta a { color: #0f6cbd; text-decoration: none; font-weight: 600; }
+    .meta a:hover { text-decoration: underline; }
+    h2 {
+      margin: 28px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e2e8f0;
+      font-size: 18px;
+      color: #0f172a;
+    }
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 15px;
+      color: #1e293b;
+    }
+    p, li { font-size: 14px; }
+    ol, ul { padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 10px 0 14px;
+    }
+    code {
+      font-family: Consolas, "Cascadia Code", Menlo, Monaco, monospace;
+      font-size: 13px;
+    }
+    p code, li code, td code {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .callout {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 14px 0;
+      font-size: 13.5px;
+    }
+    .callout-info {
+      background: #eff6ff;
+      border-left: 4px solid #0f6cbd;
+      color: #1e3a8a;
+    }
+    .callout-warn {
+      background: #fffbeb;
+      border-left: 4px solid #d97706;
+      color: #78350f;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px;
+      font-size: 13.5px;
+    }
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    @media (max-width: 600px) {
+      .page { padding: 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Easyform for Power BI Report Server (PBIRS)</h1>
+    <p class="subtitle">
+      Windows PC Local Setup, Custom Visual Import, and Microsoft 365 SharePoint Configuration Guide
+    </p>
+
+    <div class="meta">
+      <div><strong>Repository:</strong> <a href="https://github.com/johnku2011/powerbi_embed_form_plugin.git">github.com/johnku2011/powerbi_embed_form_plugin</a></div>
+      <div><strong>Target PBIRS:</strong> <span class="badge">September 2025 (Visual API v5.10.0)</span></div>
+    </div>
+
+    <h2>Prerequisites on Your Windows PC</h2>
+    <ul>
+      <li><strong>Node.js 20+ or 22+</strong> (includes <code>npm</code>)</li>
+      <li><strong>Git for Windows</strong> (also provides <code>openssl.exe</code> for generating the local HTTPS test certificate)</li>
+      <li><strong>Power BI Desktop (Optimized for Power BI Report Server — September 2025, 64-bit)</strong></li>
+    </ul>
+
+    <h2>Step 1 — Clone, Install &amp; Build the Custom Visual (<code>.pbiviz</code>)</h2>
+    <p>Open <strong>PowerShell</strong> in a working folder on your PC and run:</p>
+    <pre><code>git clone https://github.com/johnku2011/powerbi_embed_form_plugin.git
+cd powerbi_embed_form_plugin
+
+# Install dependencies for shared, api, and visual packages
+npm run install:all
+
+# Build shared library and API server
+npm run build:shared
+npm run build:api
+
+# Package the PBIRS custom visual (.pbiviz)
+npm run package:visual</code></pre>
+    <p>
+      The packaged visual is created at:<br />
+      <code>packages\visual\dist\easyFormPBIRS8F3A2C1D9B4E4A72910E.0.1.0.0.pbiviz</code>
+    </p>
+
+    <h2>Step 2 — Generate &amp; Trust the Local HTTPS Certificate</h2>
+    <p>
+      Power BI Desktop's embedded browser requires <strong>HTTPS</strong> for custom visual API calls.
+      Generate a local dev certificate for <code>localhost</code>:
+    </p>
+    <pre><code>mkdir certs
+&amp; "C:\Program Files\Git\usr\bin\openssl.exe" req -x509 -newkey rsa:2048 -nodes `
+  -keyout certs\localhost.key `
+  -out certs\localhost.crt `
+  -days 365 `
+  -subj "/CN=localhost" `
+  -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"</code></pre>
+
+    <div class="callout callout-warn">
+      <strong>One-Time Trust Step (Required on Windows):</strong><br />
+      1. In File Explorer, double-click <code>certs\localhost.crt</code>.<br />
+      2. Click <strong>Install Certificate…</strong> &rarr; <strong>Current User</strong> &rarr; Next.<br />
+      3. Choose <strong>Place all certificates in the following store</strong> &rarr; <strong>Browse…</strong> &rarr; select <strong>Trusted Root Certification Authorities</strong> &rarr; Finish.
+    </div>
+
+    <h2>Step 3 — Configure <code>packages\api\.env</code> &amp; Start the API</h2>
+    <pre><code>copy packages\api\.env.example packages\api\.env</code></pre>
+    <p>Open <code>packages\api\.env</code> in Notepad / VS Code and set the HTTPS certificate paths:</p>
+    <pre><code>PORT=8443
+SP_MODE=mock
+ALLOWED_SP_HOSTS=contoso.sharepoint.com,sp.corp.local
+DEFAULT_RECORD_KEY_FIELD=RecordKey
+SUBMITTED_BY_FIELD=SubmittedBy
+
+HTTPS_KEY_PATH=../../certs/localhost.key
+HTTPS_CERT_PATH=../../certs/localhost.crt</code></pre>
+
+    <p>Start the HTTPS API server:</p>
+    <pre><code>npm --workspace=@easyform/api run start</code></pre>
+    <p>
+      Verify in Edge or Chrome by opening <code>https://localhost:8443/health</code> — you should see:
+      <code>{"status":"ok","mode":"mock"}</code> with no certificate warning.
+    </p>
+
+    <h2>Step 4 — Quick Test in Power BI Desktop (No RLS Required)</h2>
+    <div class="callout callout-info">
+      <strong>Standalone Test Mode is enabled by default</strong> (<code>Ignore RLS = On</code>), with
+      <code>https://localhost:8443</code> and a sample SharePoint URL pre-filled—so you can test on a completely blank report page.
+    </div>
+    <ol>
+      <li>Open <strong>Power BI Desktop (September 2025)</strong> with a blank report.</li>
+      <li>In the <strong>Visualizations</strong> pane, click <code>...</code> &rarr; <strong>Import a visual from a file</strong>.</li>
+      <li>Select <code>packages\visual\dist\easyFormPBIRS8F3A2C1D9B4E4A72910E.0.1.0.0.pbiviz</code>.</li>
+      <li>Click the imported <strong>Easyform</strong> icon to drop it onto the canvas.</li>
+      <li>The 7 sample SharePoint List fields load automatically. Fill out the form and click <strong>Submit Response</strong>.</li>
+      <li>Inspect your saved responses in the browser at:<br />
+        <code>https://localhost:8443/api/mock/items?listUrl=https://contoso.sharepoint.com/sites/fin/Lists/BudgetFeedback</code>
+      </li>
+    </ol>
+
+    <h2>Step 5 — Connect to Your Real Microsoft 365 SharePoint List</h2>
+    <p>No rebuild of the <code>.pbiviz</code> is needed to switch to your own M365 SharePoint List:</p>
+    <ol>
+      <li>
+        <strong>Prepare your SharePoint List:</strong>
+        <ul>
+          <li>Add the columns you want users to fill out (Text, Multiline, Number, Currency, Choice, Multi-Choice, Date/DateTime, Yes/No, Hyperlink) and arrange them via <strong>List Settings &rarr; Column ordering</strong>.</li>
+          <li>Optional (for RLS update/tracking): add two single-line text columns named <code>RecordKey</code> and <code>SubmittedBy</code> (the API automatically hides these from the form UI).</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Microsoft Entra ID App Registration:</strong>
+        <ul>
+          <li>Create an App Registration in Entra ID and grant Microsoft Graph <strong>Application permission</strong>: <code>Sites.Selected</code> (recommended, granted to your target site) or <code>Sites.ReadWrite.All</code>.</li>
+          <li>Copy the <strong>Tenant ID</strong>, <strong>Client ID</strong>, and a <strong>Client Secret</strong>.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Update <code>packages\api\.env</code> and restart the API:</strong>
+        <pre><code>SP_MODE=m365
+ALLOWED_SP_HOSTS=&lt;yourcompany&gt;.sharepoint.com
+M365_TENANT_ID=&lt;your-tenant-id&gt;
+M365_CLIENT_ID=&lt;your-client-id&gt;
+M365_CLIENT_SECRET=&lt;your-client-secret&gt;</code></pre>
+      </li>
+      <li>
+        <strong>Update the visual in Power BI Desktop:</strong>
+        <ul>
+          <li>Select the visual &rarr; <strong>Format visual &rarr; Easyform API &amp; SharePoint &rarr; SharePoint List URL</strong>.</li>
+          <li>Paste your list URL, e.g. <code>https://&lt;yourcompany&gt;.sharepoint.com/sites/&lt;YourSite&gt;/Lists/&lt;YourList&gt;</code>.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h2>Step 6 — Enable Power BI RLS Mode (When Ready)</h2>
+    <ol>
+      <li>In <strong>Format visual &rarr; Easyform API &amp; SharePoint</strong>, switch <strong>Ignore RLS (Standalone Test Mode)</strong> to <strong>Off</strong>.</li>
+      <li>Create a DAX measure for the logged-in user:
+        <pre><code>CurrentUser = USERPRINCIPALNAME()</code></pre>
+      </li>
+      <li>Bind your RLS-filtered fields into the visual's data roles:
+        <table>
+          <thead>
+            <tr>
+              <th>Visual Data Role</th>
+              <th>What to Bind</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>SharePoint List URL (RLS)</strong></td>
+              <td>Column with the SharePoint List URL</td>
+              <td>Inherits the RLS-allowed list URL dynamically (falls back to Formatting Pane URL if unbound)</td>
+            </tr>
+            <tr>
+              <td><strong>Record Key (RLS)</strong></td>
+              <td>Unique RLS row key (e.g. <code>RecordID</code>)</td>
+              <td>Matches existing SharePoint item for <strong>Auto (Create or Update)</strong> and pre-fills saved responses</td>
+            </tr>
+            <tr>
+              <td><strong>Current User (DAX)</strong></td>
+              <td><code>[CurrentUser]</code> measure</td>
+              <td>Recorded into SharePoint's <code>SubmittedBy</code> column</td>
+            </tr>
+            <tr>
+              <td><strong>Context Fields</strong></td>
+              <td>Optional columns (e.g. <code>Department</code>)</td>
+              <td>Displayed in the read-only RLS context banner above the form</td>
+            </tr>
+          </tbody>
+        </table>
+      </li>
+    </ol>
+
+    <h2>Publishing to Corporate Power BI Report Server</h2>
+    <ul>
+      <li><code>https://localhost:8443</code> works for local testing on your own PC only.</li>
+      <li>Before uploading the <code>.pbix</code> to corporate PBIRS, host <code>packages/api</code> on a shared corporate HTTPS URL (e.g. Azure App Service or an internal server with a trusted SSL certificate) and update <strong>API Base URL (HTTPS)</strong> in the Formatting Pane.</li>
+      <li>For production hardening, narrow <code>packages/visual/capabilities.json</code> &rarr; <code>privileges[0].parameters</code> from <code>"https://*"</code> to your corporate API domain and re-run <code>npm run package:visual</code>.</li>
+    </ul>
+
+    <h2>Quick Troubleshooting</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Symptom</th>
+          <th>Fix</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Visual shows network / fetch error to <code>https://localhost:8443</code></td>
+          <td>Confirm the API is running and that <code>certs\localhost.crt</code> is installed in <strong>Current User &rarr; Trusted Root Certification Authorities</strong>. Test <code>https://localhost:8443/health</code> in Edge.</td>
+        </tr>
+        <tr>
+          <td>API returns <code>403 Forbidden</code> (<code>not in ALLOWED_SP_HOSTS</code>)</td>
+          <td>Add your SharePoint hostname (e.g. <code>yourcompany.sharepoint.com</code>) to <code>ALLOWED_SP_HOSTS</code> in <code>packages\api\.env</code> and restart the API.</td>
+        </tr>
+        <tr>
+          <td>Need to verify all unit tests pass</td>
+          <td>Run <code>npm test</code> in the repo root (all 23 tests across <code>shared</code>, <code>api</code>, and <code>visual</code> should pass).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
