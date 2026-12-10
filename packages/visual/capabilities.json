@@ -42,6 +42,10 @@
     "connection": {
       "displayName": "Easyform API & SharePoint",
       "properties": {
+        "ignoreRls": {
+          "displayName": "Ignore RLS (Standalone Test Mode)",
+          "type": { "bool": true }
+        },
         "apiBaseUrl": {
           "displayName": "API Base URL (HTTPS)",
           "type": { "text": true }

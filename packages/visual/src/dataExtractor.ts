@@ -2,6 +2,7 @@ import powerbi from "powerbi-visuals-api";
 import type { FormMode } from "@easyform/shared";
 
 export interface ConnectionSettingsInput {
+  ignoreRls?: boolean;
   apiBaseUrl: string;
   fallbackListUrl: string;
   recordKeyField: string;
@@ -28,6 +29,19 @@ export function extractVisualBindings(
   let recordKeyValue = "";
   let currentUser = "";
   const contextValues: Record<string, string | number | boolean | null> = {};
+
+  if (settings.ignoreRls) {
+    return {
+      apiBaseUrl,
+      listUrl,
+      recordKeyField: settings.recordKeyField.trim() || "RecordKey",
+      recordKeyValue: "",
+      currentUser: "",
+      formMode: settings.formMode,
+      contextValues: {},
+      rowCount: 0,
+    };
+  }
 
   const table = dataView?.table;
   const rows = table?.rows ?? [];

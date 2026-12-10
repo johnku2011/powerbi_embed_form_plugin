@@ -135,13 +135,15 @@ export const EasyFormApp: React.FC<EasyFormAppProps> = ({
         contextValues: bindings.contextValues,
         values,
       });
-      setExistingItemId(result.itemId);
+      if (bindings.recordKeyValue && bindings.formMode !== "create") {
+        setExistingItemId(result.itemId);
+      } else {
+        setExistingItemId(undefined);
+        setValues(buildInitialValues(schema));
+      }
       setSuccessBanner(
         `Saved to "${result.listTitle}" (${result.action}, Item #${result.itemId}).`
       );
-      if (bindings.formMode === "create") {
-        setValues(buildInitialValues(schema));
-      }
     } catch (err) {
       if (err instanceof ApiValidationError) {
         setFieldErrors(err.fieldErrors);

@@ -52,4 +52,38 @@ describe("extractVisualBindings", () => {
     expect(bindings.listUrl).toBe("https://sp.corp.local/sites/fallback/Lists/Default");
     expect(bindings.rowCount).toBe(0);
   });
+
+  it("ignores bound RLS data rows when ignoreRls is true", () => {
+    const dataView = {
+      table: {
+        columns: [
+          { displayName: "ListURL", roles: { listUrl: true } },
+          { displayName: "RecordID", roles: { recordKey: true } },
+        ],
+        rows: [
+          ["https://sp.corp.local/sites/rls/Lists/RLSTable", "RLS-001"],
+          ["https://sp.corp.local/sites/rls/Lists/RLSTable", "RLS-002"],
+        ],
+      },
+    };
+
+    const bindings = extractVisualBindings(dataView as never, {
+      ignoreRls: true,
+      apiBaseUrl: "https://localhost:8443",
+      fallbackListUrl: "https://contoso.sharepoint.com/sites/fin/Lists/BudgetFeedback",
+      recordKeyField: "RecordKey",
+      formMode: "auto",
+    });
+
+    expect(bindings).toEqual({
+      apiBaseUrl: "https://localhost:8443",
+      listUrl: "https://contoso.sharepoint.com/sites/fin/Lists/BudgetFeedback",
+      recordKeyField: "RecordKey",
+      recordKeyValue: "",
+      currentUser: "",
+      formMode: "auto",
+      contextValues: {},
+      rowCount: 0,
+    });
+  });
 });

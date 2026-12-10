@@ -6,6 +6,12 @@ import FormattingSettingsSlice = formattingSettings.Slice;
 import FormattingSettingsModel = formattingSettings.Model;
 
 class ConnectionCardSettings extends FormattingSettingsCard {
+  ignoreRls = new formattingSettings.ToggleSwitch({
+    name: "ignoreRls",
+    displayName: "Ignore RLS (Standalone Test Mode)",
+    value: true,
+  });
+
   apiBaseUrl = new formattingSettings.TextInput({
     name: "apiBaseUrl",
     displayName: "API Base URL (HTTPS)",
@@ -15,9 +21,9 @@ class ConnectionCardSettings extends FormattingSettingsCard {
 
   fallbackListUrl = new formattingSettings.TextInput({
     name: "fallbackListUrl",
-    displayName: "Fallback SharePoint List URL",
-    value: "",
-    placeholder: "https://sp.corp.local/sites/team/Lists/Feedback",
+    displayName: "SharePoint List URL",
+    value: "https://contoso.sharepoint.com/sites/fin/Lists/BudgetFeedback",
+    placeholder: "https://contoso.sharepoint.com/sites/team/Lists/Feedback",
   });
 
   recordKeyField = new formattingSettings.TextInput({
@@ -41,6 +47,7 @@ class ConnectionCardSettings extends FormattingSettingsCard {
   name: string = "connection";
   displayName: string = "Easyform API & SharePoint";
   slices: Array<FormattingSettingsSlice> = [
+    this.ignoreRls,
     this.apiBaseUrl,
     this.fallbackListUrl,
     this.recordKeyField,
@@ -84,6 +91,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
   cards = [this.connectionCard, this.appearanceCard];
 
   public getConnectionConfig(): {
+    ignoreRls: boolean;
     apiBaseUrl: string;
     fallbackListUrl: string;
     recordKeyField: string;
@@ -93,6 +101,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     const formMode: FormMode =
       modeVal === "create" || modeVal === "update" ? modeVal : "auto";
     return {
+      ignoreRls: Boolean(this.connectionCard.ignoreRls.value),
       apiBaseUrl: this.connectionCard.apiBaseUrl.value ?? "",
       fallbackListUrl: this.connectionCard.fallbackListUrl.value ?? "",
       recordKeyField: this.connectionCard.recordKeyField.value || "RecordKey",
