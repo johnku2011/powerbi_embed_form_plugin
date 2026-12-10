@@ -1,0 +1,17 @@
+{
+  "name": "easyform-powerbi",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/shared",
+    "packages/api",
+    "packages/visual"
+  ],
+  "scripts": {
+    "build:shared": "npm --workspace=@easyform/shared run build",
+    "build:api": "npm --workspace=@easyform/api run build",
+    "package:visual": "npm --workspace=@easyform/visual run package",
+    "dev:api": "npm --workspace=@easyform/api run dev",
+    "test": "npm --workspace=@easyform/shared run test && npm --workspace=@easyform/api run test && npm --workspace=@easyform/visual run test"
+  }
+}
