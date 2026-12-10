@@ -3,6 +3,7 @@ dist/
 .tmp/
 .env
 *.pbiviz
+*.zip
 coverage/
 .DS_Store
 certs/
