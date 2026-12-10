@@ -1,6 +1,6 @@
 export interface ApiConfig {
   port: number;
-  spMode: "mock" | "onprem";
+  spMode: "mock" | "onprem" | "m365";
   allowedSpHosts: string[];
   defaultRecordKeyField: string;
   submittedByField: string;
@@ -13,6 +13,9 @@ export interface ApiConfig {
   spWorkstation: string;
   spAuthHeader: string;
   spAllowInsecureTls: boolean;
+  m365TenantId: string;
+  m365ClientId: string;
+  m365ClientSecret: string;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
@@ -21,9 +24,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     .map((h) => h.trim().toLowerCase())
     .filter(Boolean);
 
+  const spMode =
+    env.SP_MODE === "m365"
+      ? "m365"
+      : env.SP_MODE === "onprem"
+        ? "onprem"
+        : "mock";
+
   return {
     port: Number(env.PORT ?? 8443),
-    spMode: env.SP_MODE === "onprem" ? "onprem" : "mock",
+    spMode,
     allowedSpHosts,
     defaultRecordKeyField: env.DEFAULT_RECORD_KEY_FIELD?.trim() || "RecordKey",
     submittedByField: env.SUBMITTED_BY_FIELD?.trim() || "SubmittedBy",
@@ -39,5 +49,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     spWorkstation: env.SP_WORKSTATION ?? "",
     spAuthHeader: env.SP_AUTH_HEADER ?? "",
     spAllowInsecureTls: env.SP_ALLOW_INSECURE_TLS === "true",
+    m365TenantId: env.M365_TENANT_ID ?? "",
+    m365ClientId: env.M365_CLIENT_ID ?? "",
+    m365ClientSecret: env.M365_CLIENT_SECRET ?? "",
   };
 }

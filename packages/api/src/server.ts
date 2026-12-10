@@ -9,19 +9,27 @@ import {
   SharePointOnPremAdapter,
   createOnPremTransport,
 } from "./adapters/SharePointOnPremAdapter";
+import { SharePointOnlineGraphAdapter } from "./adapters/SharePointOnlineGraphAdapter";
 
 const config = loadConfig();
 
 const adapter =
-  config.spMode === "onprem"
-    ? new SharePointOnPremAdapter({
-        transport: createOnPremTransport(config),
+  config.spMode === "m365"
+    ? new SharePointOnlineGraphAdapter({
+        tenantId: config.m365TenantId,
+        clientId: config.m365ClientId,
+        clientSecret: config.m365ClientSecret,
         submittedByField: config.submittedByField,
       })
-    : new MockSharePointAdapter({
-        defaultRecordKeyField: config.defaultRecordKeyField,
-        submittedByField: config.submittedByField,
-      });
+    : config.spMode === "onprem"
+      ? new SharePointOnPremAdapter({
+          transport: createOnPremTransport(config),
+          submittedByField: config.submittedByField,
+        })
+      : new MockSharePointAdapter({
+          defaultRecordKeyField: config.defaultRecordKeyField,
+          submittedByField: config.submittedByField,
+        });
 
 const app = createApp({ config, adapter });
 

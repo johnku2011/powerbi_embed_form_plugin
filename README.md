@@ -1,8 +1,10 @@
-# Easyform for Power BI Report Server (SharePoint On-Premises)
+# Easyform for Power BI Report Server (SharePoint M365 & On-Premises)
 
-A reusable **Power BI Report Server (September 2025 / Visual API `v5.10.0`)** custom visual + **Node.js/TypeScript HTTPS API** that lets users submit and edit **SharePoint On-Premises List** responses inline inside Power BI, driven by **Power BI Row-Level Security (RLS)**.
+A reusable **Power BI Report Server (September 2025 / Visual API `v5.10.0`)** custom visual + **Node.js/TypeScript HTTPS API** that lets users submit and edit **SharePoint List** responses inline inside Power BI, driven by **Power BI Row-Level Security (RLS)**.
 
-Because the visual renders native React form controls and submits via `fetch()` (no nested `<iframe>` or HTML `<form>` submit), it completely bypasses Power BI's `allow-forms` sandbox block and SharePoint's `X-Frame-Options: SAMEORIGIN` header.
+Supports **SharePoint Online (Microsoft 365 via Microsoft Graph)**, **SharePoint On-Premises (REST + NTLM)**, and a built-in **Mock mode** for local testing.
+
+Because the visual renders native React form controls and submits via `fetch()` (no nested `<iframe>` or HTML `<form>` submit), it completely bypasses Power BI's `allow-forms` sandbox block and SharePoint's `X-Frame-Options: SAMEORIGIN` / CSP `frame-ancestors` headers.
 
 ---
 
@@ -11,6 +13,7 @@ Because the visual renders native React form controls and submits via `fetch()` 
 - `packages/shared` — Shared TypeScript types, SharePoint List URL parser, and schema validation.
 - `packages/api` — Express HTTP/HTTPS middleware with:
   - **Mock SharePoint adapter** (`SP_MODE=mock`) for instant local testing.
+  - **SharePoint Online (M365) Graph adapter** (`SP_MODE=m365`) using Microsoft Entra ID OAuth2 (`client_credentials`) + Microsoft Graph API (`/columns`, `/contentTypes`, `/items`).
   - **SharePoint On-Premises REST adapter** (`SP_MODE=onprem`) supporting `X-RequestDigest`, `ContentTypes/FieldLinks` column ordering, NTLM/Basic/Header auth, Create (`POST`) and Update (`MERGE`).
 - `packages/visual` — Power BI Custom Visual (`pbiviz`, API `v5.10.0`) packaged to `packages/visual/dist/*.pbiviz`.
 
@@ -56,16 +59,25 @@ With `SP_MODE=mock`, you can edit the form fields dynamically via `PUT /api/mock
 
 ---
 
-## Connecting to Real SharePoint On-Premises
+## Connecting to SharePoint Online (Microsoft 365)
 
-1. In your SharePoint List, add the columns you want users to fill out (Text, Multiline, Number, Currency, Choice, Multi-Choice, Date/DateTime, Yes/No, Hyperlink). Order them in **List Settings → Column ordering**.
-2. Add two tracking columns to the SharePoint List (single line of text):
+1. In **Microsoft Entra ID**, create an **App Registration** and grant Microsoft Graph **Application permission**:
+   - `Sites.Selected` *(recommended — then grant Write access only to your target SharePoint site(s))*, or
+   - `Sites.ReadWrite.All`.
+2. In your SharePoint List, add the form columns users should fill out (Text, Multiline, Number, Currency, Choice, Multi-Choice, Date/DateTime, Yes/No, Hyperlink) and order them in **List Settings → Column ordering**.
+3. Add two single-line text columns to the SharePoint List:
    - `RecordKey` (matches your Power BI RLS Record Key for Create/Update matching)
    - `SubmittedBy` (stores the Power BI `USERPRINCIPALNAME()`)
    *(Both are automatically hidden from the user-facing form by the API.)*
-3. Configure `packages/api/.env`:
-   - `SP_MODE=onprem`
-   - `ALLOWED_SP_HOSTS=sp.corp.local`
-   - `HTTPS_KEY_PATH` & `HTTPS_CERT_PATH` (trusted internal HTTPS certificate—required by Chrome/Edge from sandboxed visuals)
-   - `SP_AUTH_MODE=ntlm`, `SP_USERNAME`, `SP_PASSWORD`, `SP_DOMAIN`
-4. **Production hardening:** Before deploying to PBIRS production, tighten `packages/visual/capabilities.json` → `privileges[0].parameters` from `"https://*"` to your internal API domain (e.g., `"https://easyform-api.corp.local:*"`) and re-run `npm run package:visual`.
+4. Configure `packages/api/.env`:
+   - `SP_MODE=m365`
+   - `ALLOWED_SP_HOSTS=<yourtenant>.sharepoint.com`
+   - `M365_TENANT_ID`, `M365_CLIENT_ID`, `M365_CLIENT_SECRET`
+   - `HTTPS_KEY_PATH` & `HTTPS_CERT_PATH` (trusted HTTPS certificate—required by Chrome/Edge from sandboxed visuals)
+5. **Production hardening:** Before deploying to PBIRS production, tighten `packages/visual/capabilities.json` → `privileges[0].parameters` from `"https://*"` to your internal API domain (e.g., `"https://easyform-api.corp.local:*"`) and re-run `npm run package:visual`.
+
+---
+
+## Connecting to SharePoint On-Premises (Optional)
+
+Set `SP_MODE=onprem`, `ALLOWED_SP_HOSTS=sp.corp.local`, and `SP_AUTH_MODE=ntlm` (`SP_USERNAME`, `SP_PASSWORD`, `SP_DOMAIN`) in `packages/api/.env`.
