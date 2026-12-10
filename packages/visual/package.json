@@ -1,0 +1,23 @@
+{
+  "name": "@easyform/visual",
+  "version": "0.1.0",
+  "scripts": {
+    "start": "pbiviz start",
+    "package": "pbiviz package",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@easyform/shared": "*",
+    "powerbi-visuals-utils-formattingmodel": "6.0.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "powerbi-visuals-api": "5.10.0",
+    "powerbi-visuals-tools": "^6.1.1",
+    "typescript": "^5.7.3",
+    "vitest": "^3.1.4"
+  }
+}

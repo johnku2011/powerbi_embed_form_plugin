@@ -1,0 +1,96 @@
+{
+  "dataRoles": [
+    {
+      "displayName": "SharePoint List URL (RLS)",
+      "name": "listUrl",
+      "kind": "Grouping"
+    },
+    {
+      "displayName": "Record Key (RLS)",
+      "name": "recordKey",
+      "kind": "Grouping"
+    },
+    {
+      "displayName": "Current User (DAX)",
+      "name": "currentUser",
+      "kind": "GroupingOrMeasure"
+    },
+    {
+      "displayName": "Context Fields",
+      "name": "contextFields",
+      "kind": "GroupingOrMeasure"
+    }
+  ],
+  "dataViewMappings": [
+    {
+      "table": {
+        "rows": {
+          "select": [
+            { "for": { "in": "listUrl" } },
+            { "for": { "in": "recordKey" } },
+            { "for": { "in": "currentUser" } },
+            { "for": { "in": "contextFields" } }
+          ],
+          "dataReductionAlgorithm": {
+            "top": { "count": 10 }
+          }
+        }
+      }
+    }
+  ],
+  "objects": {
+    "connection": {
+      "displayName": "Easyform API & SharePoint",
+      "properties": {
+        "apiBaseUrl": {
+          "displayName": "API Base URL (HTTPS)",
+          "type": { "text": true }
+        },
+        "fallbackListUrl": {
+          "displayName": "Fallback SharePoint List URL",
+          "type": { "text": true }
+        },
+        "recordKeyField": {
+          "displayName": "SharePoint Record Key Column",
+          "type": { "text": true }
+        },
+        "formMode": {
+          "displayName": "Submit Mode",
+          "type": {
+            "enumeration": [
+              { "displayName": "Auto (Create or Update)", "value": "auto" },
+              { "displayName": "Create New Only", "value": "create" },
+              { "displayName": "Update Existing Only", "value": "update" }
+            ]
+          }
+        }
+      }
+    },
+    "appearance": {
+      "displayName": "Form Appearance",
+      "properties": {
+        "headerTitle": {
+          "displayName": "Custom Form Title",
+          "type": { "text": true }
+        },
+        "submitButtonLabel": {
+          "displayName": "Submit Button Label",
+          "type": { "text": true }
+        },
+        "showContextBanner": {
+          "displayName": "Show RLS Context Banner",
+          "type": { "bool": true }
+        }
+      }
+    }
+  },
+  "privileges": [
+    {
+      "name": "WebAccess",
+      "essential": true,
+      "parameters": [
+        "https://*"
+      ]
+    }
+  ]
+}

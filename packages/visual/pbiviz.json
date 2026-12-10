@@ -1,0 +1,23 @@
+{
+  "visual": {
+    "name": "easyFormPBIRS",
+    "displayName": "Easyform for SharePoint (PBIRS)",
+    "guid": "easyFormPBIRS8F3A2C1D9B4E4A72910E",
+    "visualClassName": "Visual",
+    "version": "0.1.0.0",
+    "description": "Dynamic SharePoint On-Premises List form inside Power BI Report Server (RLS-aware)",
+    "supportUrl": "https://github.com/example/easyform-powerbi",
+    "gitHubUrl": ""
+  },
+  "apiVersion": "5.10.0",
+  "author": {
+    "name": "Easyform",
+    "email": "support@example.local"
+  },
+  "assets": {
+    "icon": "assets/icon.png"
+  },
+  "style": "style/visual.less",
+  "capabilities": "capabilities.json",
+  "stringResources": []
+}
