@@ -4,14 +4,14 @@
   "private": true,
   "workspaces": [
     "packages/shared",
-    "packages/api",
-    "packages/visual"
+    "packages/api"
   ],
   "scripts": {
+    "install:all": "npm install && npm --prefix packages/visual install",
     "build:shared": "npm --workspace=@easyform/shared run build",
     "build:api": "npm --workspace=@easyform/api run build",
-    "package:visual": "npm --workspace=@easyform/visual run package",
+    "package:visual": "npm --prefix packages/visual run package",
     "dev:api": "npm --workspace=@easyform/api run dev",
-    "test": "npm --workspace=@easyform/shared run test && npm --workspace=@easyform/api run test && npm --workspace=@easyform/visual run test"
+    "test": "npm --workspace=@easyform/shared run test && npm --workspace=@easyform/api run test && npm --prefix packages/visual run test"
   }
 }
